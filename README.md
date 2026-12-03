@@ -60,7 +60,7 @@ SQL and hex editors — and it is built so that **nothing reaches your database 
 * `mysqldump.exe` (MySQL) or `mariadb-dump.exe` (MariaDB) for the backup before each Apply. Studio finds it in the usual place.
 * For the Admin console: a MySQL administrator login (usually root). It's only needed for admin work and never saved.
 * Optional: your 3.3.5a game client folder (icons, client DBCs, patches).
-* Download **AndersCraftStudio-0.9.zip** (self-contained, nothing else to install). The small framework-dependent build
+* Download **AndersCraftStudio-0.10.zip** (self-contained, nothing else to install). The small framework-dependent build
   needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## Getting started
@@ -79,10 +79,17 @@ the three databases and the server's account and loads AzerothCore's base tables
 6. Open **Home**, read *New to this? Start here*, and try a **Template** — then look at **Changes** to see exactly what
    would happen. Press F1 any time for the Getting started guide and glossary.
 
-**Colour schemes.** Settings › *Look* (or the palette button in the top bar): Andersian (dark maroon and amber, the default),
-Frostforge, Verdant, Arcane, Emberforge and Obsidian. Only the colours change, straight away, and Studio remembers your pick.
+**Themes.** Settings › *Look* (or the palette button in the top bar) has ten built-in themes: Andersian (dark maroon and
+amber, the default), Frostforge, Verdant, Arcane, Emberforge, Obsidian, Moonglade, Felfire, Sunwell (light) and High
+contrast. *Customize this theme…* opens the theme editor with a live preview: the six main colours (with a colour picker),
+every single colour token, glow, glass, corners, the ambient light behind everything, the font, the interface size and a
+calm mode with no motion. It checks readability as you go, and *Reset to preset* undoes everything. Save, rename, delete
+and share your own themes as small `.acstheme` files (Export / Import). Built-in themes are never changed: editing one
+makes your own copy.
 
-![Colour schemes](docs/screens/color-schemes.png)
+![Themes](docs/screens/color-schemes.png)
+
+![Theme editor](docs/screens/theme-editor.png)
 
 **How to use this.** Every main screen has a visual guide: a picture of the screen with numbered markers and short steps
 (Creatures, Items, Quests, Loot, SmartAI, Spells, DBC tables, Client patches, Asset import, SQL browser, Admin console,

@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using AndersCraftStudio.Core;
 
@@ -15,6 +16,8 @@ namespace AndersCraftStudio
     {
         public static Application Current;
         public static BitmapFrame Icon;
+        /// <summary>The person's themes (built-in + their own) and which one is on.</summary>
+        public static global::Studio.DesignSystem.ThemeStore Themes;
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SetCurrentProcessExplicitAppUserModelID(string id);
 
@@ -56,6 +59,8 @@ namespace AndersCraftStudio
             if (w.WindowStyle == WindowStyle.None && w.ResizeMode is ResizeMode.CanResize or ResizeMode.CanResizeWithGrip && w.Tag as string != "fit")
             { w.Tag ??= "fit"; WindowFit.Apply(w); }   // borderless dialogs maximize to the work area too
             if (w.Content is not UIElement c) return;
+            var scale = global::Studio.DesignSystem.StudioLook.Scheme.UiScale;
+            if (scale != 1 && c is FrameworkElement fe0 && fe0.LayoutTransform == Transform.Identity) fe0.LayoutTransform = new ScaleTransform(scale, scale);   // the theme's interface size
             if (c is System.Windows.Controls.Grid g && g.Children.Count > 0 && g.Children[0] is global::Studio.DesignSystem.AuroraBackdrop) return;
             var aurora = new global::Studio.DesignSystem.AuroraBackdrop(global::Studio.DesignSystem.Glow.MaroonColor, global::Studio.DesignSystem.Glow.AmberColor, global::Studio.DesignSystem.Glow.PlumColor) { Opacity = 0.55 };
             w.Content = null;
@@ -73,9 +78,16 @@ namespace AndersCraftStudio
             string makeIcon = Arg(args, "--make-icon");
 
             Current = new Application { ShutdownMode = ShutdownMode.OnMainWindowClose };
-            string scheme = Arg(args, "--scheme");   // screenshots: a colour scheme to show
-            if (scheme == null && screens == null) try { scheme = new ProfileStore(ProfileStore.DefaultRoot).Settings.ColorScheme; } catch { }
-            global::Studio.DesignSystem.StudioLook.Apply(Current, scheme);   // the shared Studio design system (src/DesignSystem), the whole look; reduced motion honoured
+            // themes: the person's own store (themes.json beside the settings), or a throw-away one for screenshots
+            string scheme = Arg(args, "--scheme");   // screenshots: a theme to show
+            if (screens != null) Themes = global::Studio.DesignSystem.ThemeStore.Load(Path.Combine(Path.GetTempPath(), "AndersCraftStudio_screens_themes.json"));
+            else
+            {
+                Themes = global::Studio.DesignSystem.ThemeStore.Load(Path.Combine(ProfileStore.DefaultRoot, "themes.json"));
+                if (!File.Exists(Themes.Path)) try { Themes.Active = new ProfileStore(ProfileStore.DefaultRoot).Settings.ColorScheme ?? "andersian"; } catch { }   // 0.9's one-line setting
+            }
+            if (scheme != null) Themes.Active = scheme;
+            global::Studio.DesignSystem.StudioLook.Apply(Current, Themes.Current);   // the shared Studio design system (src/DesignSystem), the whole look; reduced motion honoured
             EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((o, e) => Dress(o as Window)));   // every dialog gets the magic layer
             if (makeIcon != null) { IconMaker.Write(makeIcon); return 0; }
             try { Icon = BitmapFrame.Create(new Uri("pack://application:,,,/AndersCraftStudio;component/Studio.ico")); } catch { }

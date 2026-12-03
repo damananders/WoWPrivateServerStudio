@@ -43,6 +43,8 @@ namespace Studio.DesignSystem
             }, new Point(0, 0), new Point(1, 0.35));
             sheen.RenderTransform = new TranslateTransform(-2000, 0);
             CacheMode = new BitmapCache { EnableClearType = false, RenderAtScale = 0.5 };
+            Opacity = Math.Min(1, StudioLook.Scheme.Ambient);   // the theme's ambient-light setting (0 = off)
+            if (StudioLook.Scheme.Ambient <= 0) Visibility = Visibility.Collapsed;
             Loaded += (s, e) => Start();
             SizeChanged += (s, e) => Layout();
         }
@@ -76,7 +78,7 @@ namespace Studio.DesignSystem
         void Start()
         {
             Layout();
-            if (!StudioLook.MotionEnabled) { Opacity = 0.75; return; }   // reduced motion: a still, dimmer aurora
+            if (!StudioLook.MotionEnabled) { Opacity *= 0.75; return; }   // reduced motion: a still, dimmer aurora
             Animated = true;
             // drift + hue shift for each blob (30–55 s loops)
             int i = 0;
@@ -92,7 +94,7 @@ namespace Studio.DesignSystem
                 i++;
             }
             // motes: sparse, slow, rising
-            for (int m = 0; m < MaxMotes; m++) SpawnMote(rnd.NextDouble() * 18);
+            for (int m = 0; m < (int)Math.Round(MaxMotes * Math.Min(1.5, StudioLook.Scheme.Ambient)); m++) SpawnMote(rnd.NextDouble() * 18);
             // sheen: a soft band sweeps across every ~26 s
             var sb = new Storyboard { RepeatBehavior = RepeatBehavior.Forever };
             var move = new DoubleAnimation(-ActualWidth * 0.6, ActualWidth * 1.2, TimeSpan.FromSeconds(4.5)) { BeginTime = TimeSpan.FromSeconds(8), EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } };

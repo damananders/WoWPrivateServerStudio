@@ -133,28 +133,38 @@ namespace Studio.DesignSystem
         /// The AndersCraft crest: a maroon shield with an amber rim, two crossed swords and an amber pommel stone.
         /// Drawn from shapes so it scales crisply; colours come from the Crest.* keys.
         /// </summary>
-        public static Viewbox SwordsCrest(double size)
+        public static Viewbox SwordsCrest(double size, ResourceDictionary res = null)
         {
+            object Get(string k) => res != null && res.Contains(k) ? res[k] : Application.Current.Resources[k];
+            Brush B(string k) => (Brush)Get(k);
             var c = new Canvas { Width = 64, Height = 64 };
             c.Children.Add(new Path
             {
                 Data = Geometry.Parse("M32,3 L57,12 L57,30 C57,46 46,56 32,61 C18,56 7,46 7,30 L7,12 Z"),
-                Fill = new LinearGradientBrush((Color)Application.Current.Resources["Crest.HiColor"], (Color)Application.Current.Resources["Crest.LoColor"], 90),
-                Stroke = R("Crest.Rim"), StrokeThickness = 2.2,
+                Fill = new LinearGradientBrush((Color)Get("Crest.HiColor"), (Color)Get("Crest.LoColor"), 90),
+                Stroke = B("Crest.Rim"), StrokeThickness = 2.2,
             });
-            c.Children.Add(Sword(-42));
-            c.Children.Add(Sword(42));
-            c.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = R("Crest.Rim"), Margin = new Thickness(28.5, 28.5, 0, 0) });
+            c.Children.Add(Sword(-42, B)); c.Children.Add(Sword(42, B));
+            c.Children.Add(new Ellipse { Width = 7, Height = 7, Fill = B("Crest.Rim"), Margin = new Thickness(28.5, 28.5, 0, 0) });
             return new Viewbox { Width = size, Height = size, Child = c };
         }
 
-        static Path Sword(double angle) => new Path
+        static Path Sword(double angle, Func<string, Brush> b) => new Path
         {
             // blade pointing up, crossguard and grip, rotated around the centre
             Data = Geometry.Parse("M32,12 L34.2,16 L34.2,38 L39,38 L39,40.6 L34,40.6 L34,47 L35.4,47 L35.4,50 L28.6,50 L28.6,47 L30,47 L30,40.6 L25,40.6 L25,38 L29.8,38 L29.8,16 Z"),
-            Fill = R("Crest.Blade"), Stroke = R("Crest.Edge"), StrokeThickness = 0.8,
+            Fill = b("Crest.Blade"), Stroke = b("Crest.Edge"), StrokeThickness = 0.8,
             RenderTransform = new RotateTransform(angle, 32, 32),
         };
+
+        /// <summary>A brush from a person's own colour ("#RRGGBB" / "#AARRGGBB"); transparent when it isn't one. For theme swatches.</summary>
+        public static SolidColorBrush BrushOf(string hex)
+        {
+            var n = StudioScheme.Norm(hex);
+            if (n == null) return new SolidColorBrush(Colors.Transparent);
+            byte a = 255; var h = n.Substring(1); if (h.Length == 8) { a = Convert.ToByte(h.Substring(0, 2), 16); h = h.Substring(2); }
+            return new SolidColorBrush(Color.FromArgb(a, Convert.ToByte(h.Substring(0, 2), 16), Convert.ToByte(h.Substring(2, 2), 16), Convert.ToByte(h.Substring(4, 2), 16)));
+        }
 
         /// <summary>
         /// The one hero per screen: the page's title block on a bleed panel (Radius.Hero). The panel takes over the block's
@@ -186,11 +196,17 @@ namespace Studio.DesignSystem
         /// </summary>
         public static Grid SchemeTile(StudioScheme s, bool current, Action pick)
         {
+            var sw0 = 0;
             var sw = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0) };
             foreach (var (r, g, b) in s.Swatches)
                 sw.Children.Add(new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Margin = new Thickness(0, 0, 8, 0), Background = new SolidColorBrush(Color.FromRgb(r, g, b)) });
+            sw0++;
             var body = Stack(T(s.Name, 15, "TextStrong", FontWeights.SemiBold, false), T(s.Description, 12.5, "Muted", null, true, new Thickness(0, 3, 0, 0)), sw);
-            if (current) { var p = Pill("in use", "AmberDim", "Amber"); p.HorizontalAlignment = HorizontalAlignment.Left; p.Margin = new Thickness(0, 4, 0, 0); body.Children.Insert(1, p); }
+            var tags = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
+            if (current) tags.Children.Add(Pill("in use", "AmberDim", "Amber"));
+            if (s.Custom) tags.Children.Add(Pill("yours", "Layer10", "Muted"));
+            if (s.IsLight) tags.Children.Add(Pill("light", "Layer10", "Muted"));
+            if (tags.Children.Count > 0) body.Children.Insert(1, tags);
             var t = Tile(body, current ? "MaroonDim" : "Layer5", 16, new Thickness(18, 14, 18, 16), pick, s.Name + ": " + s.Description, current ? 0.35 : 0.2);
             t.Width = 250; t.Margin = new Thickness(0, 0, 12, 12);
             return t;

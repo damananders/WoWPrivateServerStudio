@@ -50,7 +50,7 @@ namespace AndersCraftStudio
         /// soft halo; radius 16, no outline. A named tone (e.g. "Panel2") makes a quieter inner panel instead.</summary>
         public static Border Card(UIElement child, Thickness? pad = null, Thickness? margin = null, string bg = "Panel")
         {
-            var b = new Border { Background = R(bg == "Panel" ? "Card.Surface" : bg == "Panel2" ? "Layer5" : bg), CornerRadius = new CornerRadius(16), Padding = pad ?? new Thickness(20), Margin = margin ?? new Thickness(0, 0, 0, 16), Child = child };
+            var b = new Border { Background = R(bg == "Panel" ? "Card.Surface" : bg == "Panel2" ? "Layer5" : bg), CornerRadius = (CornerRadius)Application.Current.Resources["Radius.Card"], Padding = pad ?? new Thickness(20), Margin = margin ?? new Thickness(0, 0, 0, 16), Child = child };
             if (bg == "Panel") b.Effect = (System.Windows.Media.Effects.Effect)Application.Current.Resources["Glow.Card"];
             return b;
         }

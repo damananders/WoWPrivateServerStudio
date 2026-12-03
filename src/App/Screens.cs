@@ -155,6 +155,9 @@ namespace AndersCraftStudio
             var look = FindText(w, "Look");
             look?.BringIntoView(); await Wait(400);
             await w.Snap("172_settings_look.png");
+            ThemeEditorWindow.Open(w, global::Studio.DesignSystem.StudioLook.Scheme); await Wait(1500);
+            await w.SnapWindow(ThemeEditorWindow.Last, "173_theme_editor.png");
+            ThemeEditorWindow.Last.Close();
         }
 
         static System.Windows.FrameworkElement FindText(System.Windows.DependencyObject d, string text)

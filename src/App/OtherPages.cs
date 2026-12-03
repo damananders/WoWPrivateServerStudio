@@ -68,14 +68,21 @@ namespace AndersCraftStudio
             // ---- look: colour schemes, applied straight away and remembered
             var look = new StackPanel();
             look.Children.Add(U.H2("Look"));
-            look.Children.Add(U.T("Pick a colour scheme. Only the colours change: the layout, the glass, the light and the safety rules stay the same. It's applied straight away and remembered.", 12.5, "Muted", null, true, new Thickness(0, 0, 0, 12)));
+            look.Children.Add(U.T("Pick a theme, or make your own: every colour (down to single tokens), glow, glass, corners, the light behind everything, the font and the size, with a live preview. Themes are applied straight away and remembered; share them as .acstheme files.", 12.5, "Muted", null, true, new Thickness(0, 0, 0, 12)));
             var tiles = new WrapPanel();
-            foreach (var sc in DS.StudioScheme.All)
+            foreach (var sc in App.Themes.All)
             {
                 var pick = sc;
                 tiles.Children.Add(DS.U.SchemeTile(sc, DS.StudioLook.Scheme.Id == sc.Id, () => w.SetScheme(pick.Id)));
             }
             look.Children.Add(tiles);
+            var lookBtns = U.Row(
+                U.Btn("Customize this theme…", () => ThemeEditorWindow.Open(w, DS.StudioLook.Scheme), "BtnPrimary", "Opens the theme editor on the theme that's on now. A built-in theme is copied first, so it stays as it is."),
+                U.Btn("New theme…", () => ThemeEditorWindow.Open(w, DS.StudioScheme.Default, true), "Pill", "Start a new theme from Andersian."),
+                U.Btn("Import…", () => ThemeEditorWindow.ImportFile(w), "Pill", "Open a shared .acstheme file."),
+                U.Btn("Export this theme…", () => ThemeEditorWindow.ExportFile(w, DS.StudioLook.Scheme), "Pill", "Save the theme that's on as an .acstheme file to share."));
+            lookBtns.Margin = new Thickness(0, 6, 0, 0);
+            look.Children.Add(lookBtns);
             sp.Children.Add(U.Card(look));
 
             // ---- profile

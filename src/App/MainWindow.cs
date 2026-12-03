@@ -31,18 +31,22 @@ namespace AndersCraftStudio
         /// Switches the colour scheme for the whole app and remembers it: the design system is swapped, then this window is
         /// replaced by a fresh one on the same screen (open windows keep the brushes they were built with).
         /// </summary>
-        public void SetScheme(string id)
+        public void SetScheme(string id) { var t = App.Themes.Find(id); if (t != null && DS.StudioLook.Scheme.Id != id) UseTheme(t); }
+
+        /// <summary>Makes a theme (built-in or the person's own) the look of the whole app and remembers it.</summary>
+        public void UseTheme(DS.StudioScheme t)
         {
-            if (DS.StudioLook.Scheme.Id == id) return;
-            S.Profiles.Settings.ColorScheme = id; S.Profiles.SaveSettings();
-            DS.StudioLook.SetScheme(Application.Current, id);
+            App.Themes.Active = t.Id;
+            try { App.Themes.Save(); } catch (Exception ex) { Toast("The theme is on, but it couldn't be saved: " + Friendly.Text(ex), "warn"); }
+            S.Profiles.Settings.ColorScheme = t.Custom ? DS.StudioScheme.Default.Id : t.Id; S.Profiles.SaveSettings();
+            DS.StudioLook.SetScheme(Application.Current, t);
             var nw = new MainWindow(S, null) { startPage = CurrentPage ?? "home" };
             if (WindowState == WindowState.Normal) { nw.WindowState = WindowState.Normal; nw.WindowStartupLocation = WindowStartupLocation.Manual; nw.Left = Left; nw.Top = Top; nw.Width = Width; nw.Height = Height; }
             hub?.Stop();
             Application.Current.MainWindow = nw;
             nw.Show();
             Close();
-            nw.Toast(DS.StudioLook.Scheme.Name + " colours are on. Settings › Look changes them back.", "ok");
+            nw.Toast(DS.StudioLook.Scheme.Name + " is on. Settings › Look changes it (or the palette button at the top).", "ok");
         }
         public static bool OnlyM7, OnlyM8, OnlyM9, OnlyM10, OnlyM11, OnlyM12, OnlyM13, OnlyM14;
         public static bool Fresh;
@@ -118,6 +122,8 @@ namespace AndersCraftStudio
             var aurora = new DS.AuroraBackdrop(DS.Glow.MaroonColor, DS.Glow.AmberColor, DS.Glow.PlumColor);
             DS.StudioLook.Running += on => aurora.SetRunning(on);
             Content = new Grid { Children = { aurora, root } };
+            var uiScale = DS.StudioLook.Scheme.UiScale;
+            if (uiScale != 1) root.LayoutTransform = new ScaleTransform(uiScale, uiScale);   // the theme's interface size
             if (screens == null) DS.StudioLook.Window(this, ((SolidColorBrush)U.R("Bg")).Color);   // matching title bar + Mica on Windows 11
 
             S.ChangesChanged += RefreshChrome;
@@ -203,13 +209,20 @@ namespace AndersCraftStudio
             schemeBtn.Click += (s, e) =>
             {
                 var menu = new ContextMenu { PlacementTarget = schemeBtn, Placement = PlacementMode.Bottom };
-                foreach (var sc in DS.StudioScheme.All)
+                foreach (var sc in App.Themes.All)
                 {
                     var id = sc.Id;
-                    var mi = new MenuItem { Header = sc.Name, IsCheckable = true, IsChecked = DS.StudioLook.Scheme.Id == id, ToolTip = sc.Description };
+                    var mi = new MenuItem { Header = sc.Name + (sc.Custom ? "  (yours)" : ""), IsCheckable = true, IsChecked = DS.StudioLook.Scheme.Id == id, ToolTip = sc.Description };
                     mi.Click += (a, b) => SetScheme(id);
                     menu.Items.Add(mi);
                 }
+
+                var cust = new MenuItem { Header = "Customize this theme…", ToolTip = "Colours, every token, glow, glass, corners, light, font and size, with a live preview." };
+                cust.Click += (a, b) => ThemeEditorWindow.Open(this, DS.StudioLook.Scheme);
+                menu.Items.Add(cust);
+                var imp = new MenuItem { Header = "Import a theme…", ToolTip = "Open a shared .acstheme file." };
+                imp.Click += (a, b) => ThemeEditorWindow.ImportFile(this);
+                menu.Items.Add(imp);
                 menu.IsOpen = true;
             };
             var status = U.Row(schemeBtn, guideBtn, connBadge, targetText, reviewBtn);

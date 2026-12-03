@@ -1,8 +1,18 @@
-AndersCraft Studio 0.9 (3D model viewer)
-========================================
+AndersCraft Studio 0.10 (themes)
+================================
 End-user README: README.md. Licence: LICENSE (MIT). Changes: RELEASE_NOTES.md. Build: CONTRIBUTING.md.
 Feature parity with HeidiSQL / Keira3 / WDBX / MPQ tools / spell editors: PARITY_AUDIT.md.
-Distributable: dist\AndersCraftStudio-0.9.zip (self-contained) and dist\AndersCraftStudio-0.9-framework-dependent.zip.
+Distributable: dist\AndersCraftStudio-0.10.zip (self-contained) and dist\AndersCraftStudio-0.10-framework-dependent.zip.
+
+VERSION 0.10
+  - DesignSystem\Schemes.cs: StudioScheme (10 presets; re-colours the design-system XAML by colour family from six anchors;
+    glow / glass / corners / font / per-token overrides; Check() readability; Export/Import "anderscraft-studio-theme/1")
+    and ThemeStore (themes.json: active + the person's own themes; duplicate, rename, delete, reset to preset).
+  - DesignSystem\StudioLook.cs: Apply/SetScheme take a StudioScheme; stock theme = compiled dictionary, others XamlReader.
+    Ambient light, interface size and Calm are applied at runtime (Magic.cs, MainWindow / App.Dress LayoutTransform).
+  - App\ThemeEditor.cs: ThemeEditorWindow (colours + HSL picker, feel sliders, every-token list, live preview, checks).
+  - Screens: --m14 [--scheme <id>] renders home, creature, Settings › Look and the theme editor.
+  - Tests: Tests\SchemeTests.cs.
 
 VERSION 0.9
   - Core\M2.cs: clean-room 3.3.5a M2 + .skin reader, meshes, bones, keyframe tracks, .anim files, skinning, sphere-mapped layers.

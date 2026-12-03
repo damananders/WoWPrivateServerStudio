@@ -19,16 +19,16 @@ namespace Studio.DesignSystem
         /// <summary>Raised with false when the main window is minimized or loses focus (animations pause), true when it's back.</summary>
         public static event Action<bool> Running;
 
-        public static bool MotionEnabled => SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && Environment.GetEnvironmentVariable("STUDIO_REDUCED_MOTION") != "1";
+        public static bool MotionEnabled => !Scheme.Calm && SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast && Environment.GetEnvironmentVariable("STUDIO_REDUCED_MOTION") != "1";
 
         /// <summary>The colour scheme in use.</summary>
         public static StudioScheme Scheme { get; private set; } = StudioScheme.Default;
         static ResourceDictionary current;
 
         /// <summary>Merges the design system (in a colour scheme) into the app and switches motion off when Windows asks for reduced motion.</summary>
-        public static void Apply(Application app, string schemeId = null)
+        public static void Apply(Application app, StudioScheme theme = null)
         {
-            Scheme = StudioScheme.ById(schemeId);
+            Scheme = (theme ?? StudioScheme.Default).Sanitized();
             current = Build(Scheme);
             app.Resources.MergedDictionaries.Add(current);
             app.Resources["Shimmer.Visibility"] = MotionEnabled ? Visibility.Visible : Visibility.Collapsed;   // primary buttons' light sweep
@@ -43,9 +43,9 @@ namespace Studio.DesignSystem
         /// Swaps the whole look to another scheme. Everything created from now on uses it; windows that are already open
         /// keep the brushes they were built with, so the app re-opens its main window after this (Studio does it for you).
         /// </summary>
-        public static void SetScheme(Application app, string schemeId)
+        public static void SetScheme(Application app, StudioScheme theme)
         {
-            var s = StudioScheme.ById(schemeId);
+            var s = (theme ?? StudioScheme.Default).Sanitized();
             var d = Build(s);
             int i = current == null ? -1 : app.Resources.MergedDictionaries.IndexOf(current);
             if (i >= 0) app.Resources.MergedDictionaries[i] = d; else app.Resources.MergedDictionaries.Add(d);
@@ -55,9 +55,19 @@ namespace Studio.DesignSystem
         /// <summary>The design system's dictionary in <paramref name="s"/>: the compiled one for the default, else its XAML re-coloured and loaded.</summary>
         public static ResourceDictionary Build(StudioScheme s)
         {
-            if (s.IsDefault) return new ResourceDictionary { Source = Dictionary };
-            string Read(string n) { using var st = typeof(StudioLook).Assembly.GetManifestResourceStream("Studio.DesignSystem." + n); using var r = new System.IO.StreamReader(st); return r.ReadToEnd(); }
+            if (s.IsStock) return new ResourceDictionary { Source = Dictionary };
             return (ResourceDictionary)System.Windows.Markup.XamlReader.Parse(Compose(s.Recolor(Read("StudioDesignSystem.xaml")), s.Recolor(Read("Tokens.xaml"))));
+        }
+
+        /// <summary>The design system's own XAML (the design system and the token file) as text, for themes and the token editor.</summary>
+        public static string Read(string n) { using var st = typeof(StudioLook).Assembly.GetManifestResourceStream("Studio.DesignSystem." + n); using var r = new System.IO.StreamReader(st); return r.ReadToEnd(); }
+
+        /// <summary>Every colour token of the design in a theme, with its colours (the editor's full list).</summary>
+        public static System.Collections.Generic.List<(string key, System.Collections.Generic.List<string> colours)> TokensOf(StudioScheme s)
+        {
+            var list = StudioScheme.Tokens(s.Recolor(Read("Tokens.xaml")));
+            foreach (var t in StudioScheme.Tokens(s.Recolor(Read("StudioDesignSystem.xaml")))) { list.RemoveAll(x => x.key == t.key); list.Add(t); }
+            return list;
         }
 
         /// <summary>One dictionary from the two files: the token entries go in place of the merged Tokens.xaml (the design system's own keys win).</summary>

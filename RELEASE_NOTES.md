@@ -1,5 +1,32 @@
 # Release notes
 
+## 0.10.0 — Themes
+
+**New: ten built-in themes** (Settings › Look, or the palette button in the top bar):
+* **Andersian**: dark maroon and amber (the default, unchanged).
+* **Frostforge**: blue-black and ice blue. **Verdant**: forest green and old gold. **Arcane**: plum, violet and magenta.
+* **Emberforge**: char-black, crimson and forge orange. **Obsidian**: graphite, cyan and silver.
+* **Moonglade**: night teal, violet and moonlit mint. **Felfire**: black-green with fel-green fire.
+* **Sunwell**: a light theme (warm parchment white, crimson and dark gold).
+* **High contrast**: pure black, bright blue and yellow, with white text.
+
+**New: the theme editor** (*Customize this theme…*, *New theme…*):
+* The six colours that set the whole design (page, surfaces, deep colour, second glow, accent, text), as hex or with a picker.
+* **Every colour token** by name, searchable, each one overridable and resettable on its own.
+* **Feel**: glow strength, glass (how solid panels are), corners, ambient light (the aurora and motes behind everything),
+  interface size (80–150 %), the font, and *Calm* (no motion; Windows' reduced-motion setting is always respected).
+* A **live preview** drawn in the theme being edited, and **readability checks** (text, hints and accents against the page
+  and surfaces) that warn before you use a theme that's hard to read.
+* **Use this theme**, **Save**, **Save as new…**, rename, **Delete**, **Reset to preset**. Built-in themes are never changed:
+  editing one makes your own copy.
+* **Export / Import**: share a theme as a small `.acstheme` file (JSON). Odd values in an imported file are clamped or
+  replaced with the preset's.
+* Your themes and which one is on live in `themes.json` beside your settings (0.9's scheme choice carries over).
+
+**Tests**: 198 automated tests (new: every built-in theme resolves every token, keeps data colours and stays readable;
+theme settings reach the design; export/import round-trip with clamping; saving, renaming, deleting and resetting themes;
+the contrast guard).
+
 ## 0.9.0 — 3D model viewer
 
 **New**

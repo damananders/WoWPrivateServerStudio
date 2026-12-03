@@ -2,6 +2,12 @@
 
 Full notes for each version are in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
+## 0.10.0
+Themes: ten built-in themes (Andersian, Frostforge, Verdant, Arcane, Emberforge, Obsidian, Moonglade, Felfire, Sunwell
+(light), High contrast) and a theme editor with a live preview: six main colours with a picker, every colour token, glow,
+glass, corners, ambient light, font, interface size and a calm (no motion) mode; readability checks; save, rename, delete,
+reset to preset, and share themes as .acstheme files. Your themes are kept in themes.json beside your settings.
+
 ## 0.9.0
 3D viewer for creatures (dressed humanoid NPCs included), game objects and WMO buildings, items and spell effects with
 particles; animations; body-armour texture import; editable event/spell scripts; DBC tabs; friendlier error messages, a
