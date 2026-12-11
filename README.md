@@ -60,7 +60,7 @@ SQL and hex editors — and it is built so that **nothing reaches your database 
 * `mysqldump.exe` (MySQL) or `mariadb-dump.exe` (MariaDB) for the backup before each Apply. Studio finds it in the usual place.
 * For the Admin console: a MySQL administrator login (usually root). It's only needed for admin work and never saved.
 * Optional: your 3.3.5a game client folder (icons, client DBCs, patches).
-* Download **AndersCraftStudio-0.10.zip** (self-contained, nothing else to install). The small framework-dependent build
+* Download **AndersCraftStudio-0.11.zip** (self-contained, nothing else to install). The small framework-dependent build
   needs the [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0).
 
 ## Getting started
@@ -90,6 +90,15 @@ makes your own copy.
 ![Themes](docs/screens/color-schemes.png)
 
 ![Theme editor](docs/screens/theme-editor.png)
+
+**Asset Forge.** If you use Asset Forge (models rebuilt from other games), its page under *Client data* ties it to your
+server. *Change a look* gives a creature or item one of Asset Forge's skins or any display, with a 3D preview, staged for
+Review and Apply. *Bring a model in* turns an Asset Forge skin into a model of its own with its own display number (files
+into the patch work folder, display rows staged, shipped with *Send to game*); Asset Forge's check runs first. *In the
+game* lists what Asset Forge put into your client: check it, mark it as working or broken, or take it out (type RESTORE,
+WoW closed). Without Asset Forge the page still opens and says where to point it.
+
+![Asset Forge](docs/screens/asset-forge.png)
 
 **How to use this.** Every main screen has a visual guide: a picture of the screen with numbered markers and short steps
 (Creatures, Items, Quests, Loot, SmartAI, Spells, DBC tables, Client patches, Asset import, SQL browser, Admin console,

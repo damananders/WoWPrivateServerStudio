@@ -2,7 +2,7 @@
 
 Full notes for each version are in [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## Unreleased
+## 0.11.0
 Asset Forge page (Client data > Asset Forge): give a creature or item a new look from Asset Forge's skins or any display
 (staged for Review and Apply, with a 3D preview and a warning when the skin's patch isn't in the game); bring an Asset
 Forge skin in as a model of its own with its own display number (files into the patch work folder, display rows staged,

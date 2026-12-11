@@ -1,5 +1,31 @@
 # Release notes
 
+## 0.11.0 — Asset Forge on your server
+
+**New: the Asset Forge page** (Client data › Asset Forge), for models Asset Forge rebuilt from other games:
+* **Change a look**: find a creature or an item, pick one of Asset Forge's skins (each marked works / broken / in the
+  game / not in the game) or type any display number, see it in 3D, and stage it. The change goes to Changes for Review
+  and Apply like every other edit. If the skin's patch isn't in the game, the page says so before you stage.
+* **Bring a model in**: turns a skin Asset Forge built (to replace a game model) into a model of its own under
+  `Creature\AF_<Name>\` with its own display number, so nothing else in the game changes. Its detail levels, texture and
+  animation files come along; the model is pointed at its new texture paths. Files go into the patch work folder, the two
+  display rows are staged, and optionally a creature's look too. Asset Forge's check (`wow-validate`) runs first and a
+  failure blocks it. *Send to game* ships it; Apply does the creature.
+* **In the game**: what Asset Forge has put into this client, by name. *Check it* and *Which patch wins?* only read.
+  *It works* / *It's broken* keep your verdict in Asset Forge's notes. *Take it out* (type RESTORE, WoW must be closed)
+  has Asset Forge put the game's own files back; it's recorded in the Apply log.
+* Replacement skins themselves stay managed by Asset Forge: Studio lists, checks, marks and restores them, and never
+  installs one.
+* Studio finds `forge.exe` on its own, or you point it there (Browse, Save, *Find it for me*). Without it the page still
+  works, minus Asset Forge's checks. Studio only ever runs Asset Forge's read-only commands by itself; verify and restore
+  run only when you press their buttons.
+
+**Fixed**: a test counted backup copies left beside the server's DBC files (`Name.pre-something.dbc`) as tables.
+
+**Tests**: 203 automated tests (new: a skin becomes a model of its own with new paths, moved texture pointers, carried
+.anim files; refusing a skin without a model or .skin; reading overlays, staged skins and the morph list; Studio refuses
+Asset Forge's write commands; finding forge.exe and its docs).
+
 ## 0.10.0 — Themes
 
 **New: ten built-in themes** (Settings › Look, or the palette button in the top bar):
