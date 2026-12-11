@@ -85,6 +85,8 @@ namespace AndersCraftStudio.Core
         public string ColorScheme { get; set; } = "andersian";
         /// <summary>"Duplicate as new" picks IDs at or above this, away from Blizzard's ranges.</summary>
         public long CustomIdStart { get; set; } = Duplicator.DefaultCustomStart;
+        /// <summary>Settings › Asset Forge: forge.exe (empty = found automatically).</summary>
+        public string AssetForgeExe { get; set; }
     }
 
     public interface ISecretProtector

@@ -48,7 +48,7 @@ namespace AndersCraftStudio
             Close();
             nw.Toast(DS.StudioLook.Scheme.Name + " is on. Settings › Look changes it (or the palette button at the top).", "ok");
         }
-        public static bool OnlyM7, OnlyM8, OnlyM9, OnlyM10, OnlyM11, OnlyM12, OnlyM13, OnlyM14;
+        public static bool OnlyM7, OnlyM8, OnlyM9, OnlyM10, OnlyM11, OnlyM12, OnlyM13, OnlyM14, OnlyM15;
         public static bool Fresh;
         public readonly Studio S;
         readonly string screensDir;
@@ -341,6 +341,7 @@ namespace AndersCraftStudio
             Item("dbc", "", "DBC tables", "The game client's 246 data tables: read, edit, find/replace, compare, export, and stage row patches.");
             Item("patches", "", "Client patches", "Build MPQ patches for the game client from DBCs and other files, see which patch wins for each file, install with a backup, uninstall, and export a zip for players.");
             Item("assets", "\uE8B9", "Asset import", "Bring in your own icons, models, sounds and other files: converted, placed in a patch work folder and registered in the DBCs.");
+            Item("assetforge", "\uE81E", "Asset Forge", "Models rebuilt from other games: give a creature or item a new look, bring a model in as its own look, and check or undo what Asset Forge put into the game.");
             Group("Database");
             Item("admin", "\uE7EF", "Admin console", "Run any SQL directly, manage databases, tables, users and connections, import/export, and set up AzerothCore's databases. Needs an admin login each time.");
             Item("sql", "", "SQL browser", "Browse every table, filter, export, and run read-only queries. Edits are staged, never written directly.");
@@ -416,6 +417,7 @@ namespace AndersCraftStudio
                     "world" => new WorldTablesPage(this),
                     "help" => new HelpPage(this),
                     "assets" => new AssetsPage(this),
+                    "assetforge" => new AssetForgePage(this),
                     "sql" => new SqlBrowserPage(this),
                     "admin" => new AdminPage(this),
                     "creatures" => new EntityEditorPage(this, EntityDefs.Creature),
@@ -518,7 +520,7 @@ namespace AndersCraftStudio
             {
                 ("sql", "SQL browser", "Browse tables and run read-only queries"), ("admin", "Admin console", "Direct SQL, databases, users, import/export, server setup"), ("changes", "Changes", "Review, apply and roll back"), ("settings", "Settings", "Profile, folders, Live switch"),
                 ("creatures", "Creatures", "Creature editor"), ("items", "Items", "Item editor"), ("quests", "Quests", "Quest editor"), ("gameobjects", "Game objects", "Chests, doors, herbs, signs"), ("npctext", "NPC text", "Gossip greetings"), ("pagetext", "Page text", "Books and letters"), ("broadcast", "Broadcast text", "Shared text lines"), ("tele", "Teleport locations", ".tele places"), ("loot", "Loot", "Loot editor and drop simulator"),
-                ("smartai", "SmartAI", "SmartAI builder"), ("spells", "Spells", "Spell editor with live tooltip"), ("dbc", "DBC tables", "All 246 client tables"), ("home", "Home", "Dashboard"), ("templates", "Templates", "Ready-made actions"), ("world", "World tables", "Conditions, waypoints, gossip, events, area triggers"), ("assets", "Asset import", "Icons, models, sounds"), ("help", "Help", "Getting started and glossary"), ("patches", "Client patches", "Build, install and inspect MPQ patches"),
+                ("smartai", "SmartAI", "SmartAI builder"), ("spells", "Spells", "Spell editor with live tooltip"), ("dbc", "DBC tables", "All 246 client tables"), ("home", "Home", "Dashboard"), ("templates", "Templates", "Ready-made actions"), ("world", "World tables", "Conditions, waypoints, gossip, events, area triggers"), ("assets", "Asset import", "Icons, models, sounds"), ("assetforge", "Asset Forge", "New looks from other games, overlays"), ("help", "Help", "Getting started and glossary"), ("patches", "Client patches", "Build, install and inspect MPQ patches"),
             };
             foreach (var sc in screens)
                 if (q.Length == 0 || sc.name.Contains(q, StringComparison.OrdinalIgnoreCase))
@@ -743,7 +745,7 @@ namespace AndersCraftStudio
 
         async Task ScreensMode()
         {
-            try { if (Fresh) await Screens.RunFresh(this, screensDir); else if (OnlyM7) await Screens.RunM7(this, screensDir); else if (OnlyM8) await Screens.RunM8(this, screensDir); else if (OnlyM9) await Screens.RunM9(this, screensDir); else if (OnlyM10) await Screens.RunM10(this, screensDir); else if (OnlyM11) await Screens.RunM11(this, screensDir); else if (OnlyM12) await Screens.RunM12(this, screensDir); else if (OnlyM13) await Screens.RunM13(this, screensDir); else if (OnlyM14) await Screens.RunM14(this, screensDir); else await Screens.Run(this, screensDir); }
+            try { if (Fresh) await Screens.RunFresh(this, screensDir); else if (OnlyM7) await Screens.RunM7(this, screensDir); else if (OnlyM8) await Screens.RunM8(this, screensDir); else if (OnlyM9) await Screens.RunM9(this, screensDir); else if (OnlyM10) await Screens.RunM10(this, screensDir); else if (OnlyM11) await Screens.RunM11(this, screensDir); else if (OnlyM12) await Screens.RunM12(this, screensDir); else if (OnlyM13) await Screens.RunM13(this, screensDir); else if (OnlyM14) await Screens.RunM14(this, screensDir); else if (OnlyM15) await Screens.RunM15(this, screensDir); else await Screens.Run(this, screensDir); }
             catch (Exception ex) { File.WriteAllText(Path.Combine(screensDir, "screens_error.txt"), ex.ToString()); }
             Close();
         }

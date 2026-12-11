@@ -236,7 +236,8 @@ namespace AndersCraftStudio.Tests
             var gt = DbcTable.Load(Path.Combine(ServerDbc, "gtCombatRatings.dbc"));
             A.False(gt.Layout.HasId, "gt tables are by row"); A.Eq("Data", gt.Layout.Columns[0].Name);
             int described = 0, files = 0;
-            foreach (var f in Directory.GetFiles(ServerDbc, "*.dbc")) { files++; if (!DbcLayout.Describe(Path.GetFileName(f)).Contains("raw mode")) described++; }
+            // backup copies other tools leave beside the real tables (CharTitles.pre-titles.20261203_185209.dbc) are not tables
+            foreach (var f in Directory.GetFiles(ServerDbc, "*.dbc").Where(f => !Path.GetFileNameWithoutExtension(f).Contains('.'))) { files++; if (!DbcLayout.Describe(Path.GetFileName(f)).Contains("raw mode")) described++; }
             A.Eq(files, described, "every server DBC has a description");
         }
 

@@ -160,6 +160,20 @@ namespace AndersCraftStudio
             ThemeEditorWindow.Last.Close();
         }
 
+        /// <summary>The Asset Forge page: each tab with real (read-only) Asset Forge data; nothing is staged or run that changes files.</summary>
+        public static async Task RunM15(MainWindow w, string dir)
+        {
+            Directory.CreateDirectory(dir);
+            AssetForgePage pg = null;
+            w.Navigate("assetforge", p => pg = (AssetForgePage)p); await Wait(900); w.HideToast();
+            pg.ScreensLook(448, "Hogger", 384, 129, "Dart (The Legend of Dragoon)"); await Wait(2500);
+            await w.Snap("180_assetforge_look.png");
+            pg.ScreensTab("import"); pg.ScreensImport("Dart"); await Wait(1200);
+            await w.Snap("181_assetforge_import.png");
+            pg.ScreensTab("game"); pg.ScreensGame(0); await Wait(900);
+            await w.Snap("182_assetforge_in_game.png");
+        }
+
         static System.Windows.FrameworkElement FindText(System.Windows.DependencyObject d, string text)
         {
             if (d is System.Windows.Controls.TextBlock t && t.Text == text) return t;
